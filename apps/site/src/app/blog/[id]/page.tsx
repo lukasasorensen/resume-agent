@@ -1,38 +1,77 @@
 "use client";
+
+import { ArrowLeftIcon } from "lucide-react";
 import Image from "next/image";
-import { useParams } from "next/navigation";
 import Link from "next/link";
-import Carousel from "@/components/common/Carousel";
-import Articles from "@/example-data/Articles";
+import { useParams } from "next/navigation";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+import Carousel from "@/components/common/Carousel";
 import { TailWindColorThemeClasses as tw } from "@/constants/ColorTheme";
+import Articles from "@/example-data/Articles";
 
 export default function BlogArticle() {
   const params = useParams<{ id: string }>();
-  const article = Object.values(Articles).find((a) => a.id === params.id);
+  const article = Articles.find((item) => item.id === params.id);
 
   return (
-    <main className={`flex min-h-screen flex-col items-center justify-around ${tw.BG_PRIMARY} p-8 py-10 md:px-24`}>
-      <Link href="/blog" className={`cursor-pointer self-start text-lg ${tw.TEXT_TERTIARY}`}>
-        &lt; Back
-      </Link>
-      <div className="mt-5 h-72 w-full">
-        {article?.detailImages && <Carousel images={article?.detailImages} />}
-        {!article?.detailImages?.length && article?.imageSrc && (
-          <div className="relative h-72 w-full">
-            <Image src={article.imageSrc} alt="" fill className="object-contain" />
-          </div>
+    <main
+      className={`min-h-screen px-6 py-12 lg:px-10 lg:py-16 ${tw.BG_PRIMARY}`}
+      id="main-content"
+    >
+      <article className="mx-auto max-w-5xl">
+        <Link
+          className={`inline-flex items-center gap-2 text-sm font-semibold hover:underline ${tw.TEXT_TERTIARY}`}
+          href="/blog"
+        >
+          <ArrowLeftIcon className="size-4" /> Back to blog
+        </Link>
+        {article ? (
+          <>
+            <header className="mt-10 max-w-3xl">
+              <time
+                className={`font-mono text-xs font-medium uppercase tracking-[0.16em] ${tw.TEXT_TERTIARY}`}
+              >
+                {article.createdDate.toLocaleDateString()}
+              </time>
+              <h1
+                className={`mt-4 text-5xl font-semibold tracking-[-0.05em] ${tw.TEXT_PRIMARY}`}
+              >
+                {article.title}
+              </h1>
+              <p className={`mt-5 text-lg leading-8 ${tw.TEXT_SECONDARY}`}>
+                {article.articleDescription}
+              </p>
+            </header>
+            <div className="mt-10">
+              {article.detailImages?.length ? (
+                <Carousel images={article.detailImages} />
+              ) : article.imageSrc ? (
+                <div className="relative aspect-[16/8] overflow-hidden rounded-xl bg-mist dark:bg-night-raised">
+                  <Image
+                    alt=""
+                    className="object-cover"
+                    fill
+                    sizes="100vw"
+                    src={article.imageSrc}
+                  />
+                </div>
+              ) : null}
+            </div>
+            <Markdown
+              className={`markdown mt-12 max-w-3xl ${tw.TEXT_PRIMARY}`}
+              remarkPlugins={[remarkGfm]}
+            >
+              {decodeURIComponent(article.articleText)}
+            </Markdown>
+          </>
+        ) : (
+          <h1 className={`mt-12 text-4xl font-semibold ${tw.TEXT_PRIMARY}`}>
+            Article not found
+          </h1>
         )}
-      </div>
-      <div className="mt-10 max-w-screen-md">
-        <h2 className={`${tw.TEXT_TERTIARY} mb-5 text-2xl font-bold`}>{article?.title}</h2>
-        <div className={`${tw.TEXT_PRIMARY} whitespace-pre-line leading-loose`}>
-          <Markdown remarkPlugins={[remarkGfm]} className="markdown">
-            {decodeURIComponent(article?.articleText ?? "")}
-          </Markdown>
-        </div>
-      </div>
+      </article>
     </main>
   );
 }

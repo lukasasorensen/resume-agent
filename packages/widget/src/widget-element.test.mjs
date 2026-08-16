@@ -23,32 +23,47 @@ test("mounts the actual custom element with isolated safe rendering and remount 
       writable: true,
     });
   }
-  globalThis.fetch = async () => new Response(
-    [
-      'data: {"type":"start","messageId":"assistant-1"}',
-      'data: {"type":"text-delta","id":"text-1","delta":"<script>unsafe()</script>"}',
-      'data: {"type":"finish"}',
-      "data: [DONE]",
-      "",
-    ].join("\n\n"),
-    {
-      status: 200,
-      headers: {
-        "content-type": "text/event-stream",
-        "x-vercel-ai-ui-message-stream": "v1",
+  globalThis.fetch = async () =>
+    new Response(
+      [
+        'data: {"type":"start","messageId":"assistant-1"}',
+        'data: {"type":"text-delta","id":"text-1","delta":"<script>unsafe()</script>"}',
+        'data: {"type":"finish"}',
+        "data: [DONE]",
+        "",
+      ].join("\n\n"),
+      {
+        status: 200,
+        headers: {
+          "content-type": "text/event-stream",
+          "x-vercel-ai-ui-message-stream": "v1",
+        },
       },
-    },
-  );
+    );
 
   await import(`../dist/index.js?widget-element-test=${Date.now()}`);
   const element = document.createElement("resume-agent-chat");
   element.setAttribute("gateway-url", "http://gateway.test");
+  element.setAttribute(
+    "suggestions",
+    JSON.stringify(["Summarize the resume", "Show product work"]),
+  );
+  element.setAttribute(
+    "theme",
+    JSON.stringify({ accent: "#215e61", background: "#edf5dd" }),
+  );
   document.body.append(element);
   await Promise.resolve();
 
   assert.ok(element.shadowRoot);
-  assert.match(element.shadowRoot.querySelector("style")?.textContent ?? "", /prefers-reduced-motion/);
+  assert.match(
+    element.shadowRoot.querySelector("style")?.textContent ?? "",
+    /prefers-reduced-motion/,
+  );
   assert.equal(document.querySelector(".shell"), null);
+  assert.equal(element.style.getPropertyValue("--ra-accent"), "#215e61");
+  assert.equal(element.shadowRoot.querySelectorAll(".suggestion").length, 2);
+  assert.ok(element.shadowRoot.querySelector(".empty"));
 
   const response = new Promise((resolve) => {
     element.addEventListener("resume-agent:response", resolve, { once: true });
@@ -63,6 +78,16 @@ test("mounts the actual custom element with isolated safe rendering and remount 
   assert.equal(assistant?.querySelector("script"), null);
   element.focusInput();
   assert.equal(element.shadowRoot.activeElement, input);
+  const resetButton = element.shadowRoot.querySelector("[data-reset]");
+  assert.equal(resetButton.hidden, false);
+  resetButton.click();
+  assert.equal(element.shadowRoot.querySelectorAll(".message").length, 0);
+  assert.equal(
+    element.shadowRoot
+      .querySelector(".shell")
+      .classList.contains("has-messages"),
+    false,
+  );
 
   element.remove();
   document.body.append(element);

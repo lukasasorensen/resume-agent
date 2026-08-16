@@ -1,9 +1,11 @@
 "use client";
 import { ReactNode, createContext, useContext, useState } from "react";
 
+export type Theme = "light" | "dark";
+
 export const ThemeContext = createContext<{
-  theme: string;
-  setTheme: (theme: string) => void;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
 }>({
   theme: "dark",
   setTheme: () => undefined,
@@ -15,12 +17,14 @@ export function useThemeContext() {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   const value = {
     theme,
-    setTheme: setTheme
+    setTheme,
   };
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }

@@ -1,30 +1,53 @@
-import { TailWindColorThemeClasses as tw } from "@/constants/ColorTheme";
+import { ArrowUpRightIcon, MailIcon } from "lucide-react";
 import { exampleProfile } from "@resume-agent/profile";
+
 import { siteConfig } from "@/config/product-config";
+import { TailWindColorThemeClasses as tw } from "@/constants/ColorTheme";
 
 export default function Contact() {
   const email = exampleProfile.contact.email;
 
   return (
-    <main className={`${tw.BG_PRIMARY} min-h-screen py-14`}>
-      <div className="mx-auto max-w-screen-md px-8 py-16 text-center">
-        <h1 className={`mb-4 text-4xl font-extrabold tracking-tight ${tw.TEXT_PRIMARY}`}>
+    <main
+      className={`relative min-h-[calc(100dvh-4.5rem)] overflow-hidden px-6 py-16 lg:px-10 lg:py-24 ${tw.BG_PRIMARY}`}
+      id="main-content"
+    >
+      <div
+        aria-hidden="true"
+        className="page-grid absolute inset-0 opacity-40 dark:opacity-20"
+      />
+      <section className="relative mx-auto max-w-4xl rounded-xl border border-forest/10 bg-mist/80 p-8 shadow-lg md:p-12 dark:border-cream/15 dark:bg-night-surface/80">
+        <MailIcon
+          className="size-7 text-forest dark:text-mint"
+          strokeWidth={1.75}
+        />
+        <p
+          className={`mt-8 font-mono text-xs font-medium uppercase tracking-[0.18em] ${tw.TEXT_TERTIARY}`}
+        >
+          Get in touch
+        </p>
+        <h1
+          className={`mt-4 max-w-2xl text-5xl font-semibold tracking-[-0.05em] ${tw.TEXT_PRIMARY}`}
+        >
           {siteConfig.contactHeading}
         </h1>
-        <p className={`mb-8 text-xl font-light ${tw.TEXT_SECONDARY}`}>
+        <p className={`mt-5 max-w-2xl text-lg leading-8 ${tw.TEXT_SECONDARY}`}>
           {siteConfig.contactDescription}
         </p>
         {email ? (
           <a
-            className={`inline-flex rounded-md border px-5 py-3 font-semibold ${siteConfig.theme.accentBorderClass} ${tw.TEXT_TERTIARY}`}
+            className={`mt-10 inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-px ${tw.BTN_PRIMARY}`}
             href={`mailto:${email}`}
           >
             {email}
+            <ArrowUpRightIcon className="size-4" strokeWidth={1.75} />
           </a>
         ) : (
-          <p className={tw.TEXT_SECONDARY}>Contact details are not published in this profile.</p>
+          <p className={`mt-8 ${tw.TEXT_SECONDARY}`}>
+            Contact details are not published in this profile.
+          </p>
         )}
-      </div>
+      </section>
     </main>
   );
 }

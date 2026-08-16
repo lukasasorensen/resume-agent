@@ -22,4 +22,15 @@ test("site and assistant configuration reject incomplete customization", () => {
     () => assertValidAssistantConfig({ ...assistantConfig, suggestions: [] }),
     /suggestions/,
   );
+  assert.throws(
+    () =>
+      assertValidAssistantConfig({
+        ...assistantConfig,
+        themes: {
+          ...assistantConfig.themes,
+          dark: { ...assistantConfig.themes.dark, background: "" },
+        },
+      }),
+    /assistant\.themes\.dark\.background/,
+  );
 });

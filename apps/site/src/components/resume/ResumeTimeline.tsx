@@ -2,47 +2,80 @@ import { TailWindColorThemeClasses as tw } from "@/constants/ColorTheme";
 import { RESUME } from "@/example-data/Resume";
 
 function renderHighlight(highlight: string) {
-  return highlight.split(/(\*\*.*?\*\*)/g).map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={`${highlight}-bold-${index}`}>{part.slice(2, -2)}</strong>;
-    }
-
-    return <span key={`${highlight}-text-${index}`}>{part}</span>;
-  });
+  return highlight.split(/(\*\*.*?\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong
+        className="font-semibold text-navy dark:text-cream"
+        key={`${highlight}-bold-${index}`}
+      >
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <span key={`${highlight}-text-${index}`}>{part}</span>
+    ),
+  );
 }
 
 export default function ResumeTimeline() {
   return (
-    <section className={`${tw.BG_PRIMARY}`}>
-      <div className="container mx-auto max-w-5xl py-5 md:px-4">
-        <div className="mx-4 grid gap-4 sm:grid-cols-12">
-          <div className="col-span-12 sm:col-span-3">
-            <div className="mb-14 text-center before:mx-auto before:mb-5 before:block before:h-3 before:w-24 before:rounded-md sm:text-left sm:before:mx-0 before:dark:bg-violet-600">
-              <h3 className="text-3xl font-semibold">{RESUME.name}</h3>
-              <span className={`text-sm font-bold uppercase tracking-wider ${tw.TEXT_SECONDARY}`}>{RESUME.title}</span>
-            </div>
-          </div>
-          <div className="relative col-span-12 space-y-6 sm:col-span-9 md:px-4">
-            <div className="relative col-span-12 space-y-12 sm:col-span-8 sm:space-y-8 sm:before:absolute sm:before:-left-3 sm:before:bottom-0 sm:before:top-2 sm:before:w-0.5 md:px-4 before:dark:bg-gray-300">
-              {RESUME.experience.map(({ company, title, period, highlights }) => (
-                <div
-                  key={`${company}-${title}-${period}`}
-                  className="flex flex-col sm:relative sm:before:absolute sm:before:left-[-35px] sm:before:top-2 sm:before:z-[1] sm:before:h-4 sm:before:w-4 sm:before:rounded-full before:dark:bg-violet-600"
+    <section className="mt-14 border-t border-forest/10 pt-10 dark:border-cream/20">
+      <div className="grid gap-10 lg:grid-cols-[0.3fr_0.7fr] lg:gap-16">
+        <aside>
+          <h2
+            className={`text-2xl font-semibold tracking-[-0.03em] ${tw.TEXT_PRIMARY}`}
+          >
+            {RESUME.name}
+          </h2>
+          <p className={`mt-2 text-sm leading-6 ${tw.TEXT_SECONDARY}`}>
+            {RESUME.title}
+          </p>
+          {RESUME.skills.length > 0 && (
+            <div className="mt-8 flex flex-wrap gap-2">
+              {RESUME.skills.map((skill) => (
+                <span
+                  className="rounded-full border border-forest/15 bg-mist px-3 py-1.5 text-xs font-medium text-forest dark:border-cream/20 dark:bg-night-surface dark:text-sage"
+                  key={skill}
                 >
-                  <h3 className="text-xl font-semibold tracking-wide">
-                    {company} - {title}
-                  </h3>
-                  <time className={`text-xs uppercase tracking-wide ${tw.TEXT_SECONDARY}`}>{period}</time>
-                  <ul className="mt-3 list-disc">
-                    {highlights.map((highlight) => (
-                      <li key={highlight} className="mt-3">
-                        {renderHighlight(highlight)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  {skill}
+                </span>
               ))}
             </div>
+          )}
+        </aside>
+
+        <div className="relative border-l border-forest/15 pl-7 dark:border-cream/20 md:pl-10">
+          <div className="space-y-10">
+            {RESUME.experience.map(({ company, title, period, highlights }) => (
+              <article
+                className="relative"
+                key={`${company}-${title}-${period}`}
+              >
+                <span className="absolute -left-[2.15rem] top-1.5 size-3 rounded-full border-2 border-cream bg-forest md:-left-[2.9rem] dark:border-night dark:bg-mint" />
+                <time
+                  className={`font-mono text-[11px] uppercase tracking-[0.14em] ${tw.TEXT_TERTIARY}`}
+                >
+                  {period}
+                </time>
+                <h3
+                  className={`mt-2 text-xl font-semibold tracking-[-0.025em] ${tw.TEXT_PRIMARY}`}
+                >
+                  {title}{" "}
+                  <span className={tw.TEXT_SECONDARY}>at {company}</span>
+                </h3>
+                <ul
+                  className={`mt-4 space-y-3 text-sm leading-6 ${tw.TEXT_SECONDARY}`}
+                >
+                  {highlights.map((highlight) => (
+                    <li
+                      className="relative pl-5 before:absolute before:left-0 before:top-[0.65rem] before:size-1 before:rounded-full before:bg-forest dark:before:bg-mint"
+                      key={highlight}
+                    >
+                      {renderHighlight(highlight)}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         </div>
       </div>

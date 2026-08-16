@@ -20,7 +20,10 @@ export interface AssistantConfig {
   placeholder: string;
   suggestions: string[];
   gatewayUrl: string;
-  theme: WidgetTheme;
+  themes: {
+    light: WidgetTheme;
+    dark: WidgetTheme;
+  };
 }
 
 function requireText(path: string, value: unknown): void {
@@ -45,7 +48,9 @@ export function assertValidSiteConfig(value: SiteConfig): void {
     requireText(`site.navigation.${index}.href`, link.href);
     requireText(`site.navigation.${index}.label`, link.label);
     if (!link.href.startsWith("/")) {
-      throw new Error(`site.navigation.${index}.href must be an application-relative path.`);
+      throw new Error(
+        `site.navigation.${index}.href must be an application-relative path.`,
+      );
     }
   });
 }
@@ -60,6 +65,18 @@ export function assertValidAssistantConfig(value: AssistantConfig): void {
   value.suggestions.forEach((suggestion, index) =>
     requireText(`assistant.suggestions.${index}`, suggestion),
   );
+  requireText("assistant.themes.light.accent", value.themes.light.accent);
+  requireText(
+    "assistant.themes.light.background",
+    value.themes.light.background,
+  );
+  requireText(
+    "assistant.themes.light.foreground",
+    value.themes.light.foreground,
+  );
+  requireText("assistant.themes.dark.accent", value.themes.dark.accent);
+  requireText("assistant.themes.dark.background", value.themes.dark.background);
+  requireText("assistant.themes.dark.foreground", value.themes.dark.foreground);
 }
 
 export const siteConfig: SiteConfig = {
@@ -76,8 +93,9 @@ export const siteConfig: SiteConfig = {
   contactHeading: "Want to connect?",
   contactDescription: "Reach out to discuss roles, projects, or collaboration.",
   theme: {
-    accentBorderClass: "border-violet-600",
-    accentButtonClass: "bg-violet-600 hover:bg-violet-700",
+    accentBorderClass: "border-forest dark:border-mint",
+    accentButtonClass:
+      "bg-forest text-cream hover:bg-navy dark:hover:bg-mist dark:hover:text-navy",
   },
 };
 
@@ -90,9 +108,21 @@ export const assistantConfig: AssistantConfig = {
     "How can I contact this candidate?",
   ],
   gatewayUrl: "/",
-  theme: {
-    accent: "#6d28d9",
-    radius: "16px",
+  themes: {
+    light: {
+      accent: "#215e61",
+      background: "#edf5dd",
+      foreground: "#233d4d",
+      muted: "#477b76",
+      radius: "12px",
+    },
+    dark: {
+      accent: "#215e61",
+      background: "#061219",
+      foreground: "#f5fbe6",
+      muted: "#c5d7b8",
+      radius: "12px",
+    },
   },
 };
 

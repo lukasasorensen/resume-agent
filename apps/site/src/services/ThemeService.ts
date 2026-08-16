@@ -1,15 +1,12 @@
+import type { Theme } from "@/providers/ThemeProvider";
+
 export default class ThemeService {
-  setTheme(theme: string) {
-    if (theme === "light") {
-      localStorage.theme = "light";
-      document.documentElement.classList.remove("dark");
-    } else {
-      localStorage.theme = "dark";
-      document.documentElement.classList.add("dark");
-    }
+  setTheme(theme: Theme) {
+    localStorage.theme = theme;
+    document.documentElement.classList.toggle("dark", theme === "dark");
   }
 
-  getThemeFromLocalStorage() {
-    return localStorage?.theme === "light" ? "light" : "dark"
+  getThemeFromLocalStorage(): Theme {
+    return localStorage.theme === "light" ? "light" : "dark";
   }
 }

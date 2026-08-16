@@ -1,4 +1,7 @@
 .markdown {
+  font-size: 1rem;
+  line-height: 1.85;
+
   h1,
   h2,
   h3,
@@ -8,17 +11,28 @@
   }
 
   h1 {
-    font-size: 1.5rem;
-    line-height: 2rem;
+    font-size: 2rem;
+    line-height: 1.2;
   }
 
   h2 {
-    font-size: 1.125rem; /* 18px */
-    line-height: 1.75rem; /* 28px */
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin-bottom: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  p + p {
+    margin-top: 1.25rem;
   }
 
   a {
-    color: rgb(139, 92, 246);
+    color: var(--accent);
     text-decoration: underline;
   }
 
@@ -40,12 +54,11 @@
   }
 
   ul {
-    padding-left: 30px;
-    margin-top: -30px;
-    line-height: normal;
+    margin: 1.25rem 0;
+    padding-left: 1.5rem;
     li {
-      line-height: normal;
-      list-style-type: circle;
+      line-height: 1.75;
+      list-style-type: disc;
     }
   }
 
